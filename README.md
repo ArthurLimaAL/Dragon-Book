@@ -2,8 +2,9 @@
 
 API Spring Boot (back-end) conectada ao banco PostgreSQL do Supabase.
 
-O usuário pesquisa por **nome**, **elemento**, **raridade** e **número**, e a API devolve o
-dragão com **nome, elementos, raridade, foto de perfil e descrição**.
+O usuário pesquisa por **nome**, **elemento**, **raridade**, **número** e **fonte** (loja,
+evento ou procriação), e a API devolve o dragão com **nome, elementos, fontes, raridade,
+foto de perfil e descrição**.
 
 ## Como conectar no Supabase
 
@@ -46,7 +47,7 @@ Base: `http://localhost:8080/api/dragons`
 | Método | Caminho | O que faz |
 | --- | --- | --- |
 | `GET` | `/api/dragons` | Busca dragões. Todos os filtros são opcionais e combináveis. |
-| `GET` | `/api/dragons/opcoes` | Lista os elementos e raridades aceitos (para montar os filtros no front). |
+| `GET` | `/api/dragons/opcoes` | Lista os elementos, raridades e fontes aceitos (para montar os filtros no front). |
 | `GET` | `/api/dragons/{id}` | Busca um dragão pelo id. |
 | `POST` | `/api/dragons` | Cadastra um dragão. |
 | `PUT` | `/api/dragons/{id}` | Atualiza um dragão. |
@@ -59,6 +60,7 @@ Base: `http://localhost:8080/api/dragons`
 | `nome` | `?nome=ign` | Procura o trecho no nome, ignorando maiúsculas/minúsculas. |
 | `elemento` | `?elemento=fogo` | Aceita `fogo`, `Fogo`, `FOGO` ou `agua` (sem acento). |
 | `raridade` | `?raridade=lendario` | Aceita `lendario`, `Lendário`, `LENDARIO`... |
+| `fonte` | `?fonte=loja` | Aceita `loja`, `evento`, `procriacao` (sem acento)... |
 | `numero` | `?numero=3` | Número exato do dragão no livro. |
 
 ```bash
@@ -71,7 +73,7 @@ curl "http://localhost:8080/api/dragons?elemento=agua&raridade=raro"
 # cadastro
 curl -X POST http://localhost:8080/api/dragons \
   -H "Content-Type: application/json" \
-  -d '{"nome":"Fumarel","elementos":["FOGO","AR"],"raridade":"epico","numero":10, "fotoPerfil":"https://exemplo.com/fumarel.png","descricao":"Dragão feito de fumaça."}'
+  -d '{"nome":"Fumarel","elementos":["FOGO","AR"],"fontes":["LOJA","PROCRIACAO"],"raridade":"epico","numero":10, "fotoPerfil":"https://exemplo.com/fumarel.png","descricao":"Dragão feito de fumaça."}'
 ```
 
 Resposta da busca (lista, na ordem do número):
@@ -82,6 +84,7 @@ Resposta da busca (lista, na ordem do número):
     "id": 1,
     "nome": "Ignis",
     "elementos": ["FOGO"],
+    "fontes": ["LOJA"],
     "raridade": "COMUM",
     "numero": 1,
     "fotoPerfil": "https://exemplo.com/ignis.png",
@@ -101,7 +104,7 @@ Erros seguem sempre o mesmo formato, com mensagens em português:
 }
 ```
 
-- `400` dados inválidos (campos vazios, elemento/raridade desconhecidos)
+- `400` dados inválidos (campos vazios, elemento/raridade/fonte desconhecidos)
 - `404` dragão não encontrado
 - `409` número de dragão repetido
 
@@ -111,10 +114,11 @@ O `spring.jpa.hibernate.ddl-auto=update` cria (e mantém) tudo automaticamente:
 
 - `dragons` — `id`, `nome`, `raridade`, `numero` (único), `foto_perfil`, `descricao`
 - `dragon_elementos` — `dragon_id` + `elemento` (um dragão pode ter vários elementos)
+- `dragon_fontes` — `dragon_id` + `fonte` (loja, evento e/ou procriação)
 
-## Elementos e raridades
+## Elementos, raridades e fontes
 
-Os valores ficam em `Elemento.java` e `Raridade.java`. Para acrescentar um elemento
+Os valores ficam em `Elemento.java`, `Raridade.java` e `Fonte.java`. Para acrescentar um elemento
 novo (ex.: `VENENO("Veneno")`), basta adicionar a constante: a validação, a busca e o
 endpoint `/opcoes` passam a aceitá-lo automaticamente.
 

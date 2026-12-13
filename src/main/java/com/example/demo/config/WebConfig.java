@@ -1,6 +1,7 @@
 package com.example.demo.config;
 
 import com.example.demo.dragon.Elemento;
+import com.example.demo.dragon.Fonte;
 import com.example.demo.dragon.Raridade;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
@@ -29,5 +30,6 @@ public class WebConfig implements WebMvcConfigurer {
     public void addFormatters(FormatterRegistry registry) {
         registry.addConverter(String.class, Elemento.class, Elemento::de);
         registry.addConverter(String.class, Raridade.class, Raridade::de);
+        registry.addConverter(String.class, Fonte.class, Fonte::de);
     }
 }

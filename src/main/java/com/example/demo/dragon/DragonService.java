@@ -22,9 +22,9 @@ public class DragonService {
      * Busca por qualquer combinação de filtros. Sem filtros, devolve todos os dragões.
      */
     @Transactional(readOnly = true)
-    public List<DragonResponse> buscar(String nome, Elemento elemento, Raridade raridade, Integer numero) {
+    public List<DragonResponse> buscar(String nome, Elemento elemento, Raridade raridade, Integer numero, Fonte fonte) {
         String nomeNormalizado = (nome == null || nome.isBlank()) ? null : nome.trim();
-        List<Dragon> encontrados = repositorio.buscar(nomeNormalizado, elemento, raridade, numero);
+        List<Dragon> encontrados = repositorio.buscar(nomeNormalizado, elemento, raridade, numero, fonte);
         return DragonResponse.de(encontrados);
     }
 
@@ -78,6 +78,7 @@ public class DragonService {
     private void aplicar(DragonRequest pedido, Dragon dragon) {
         dragon.setNome(pedido.nome().trim());
         dragon.setElementos(new LinkedHashSet<>(pedido.elementos()));
+        dragon.setFontes(new LinkedHashSet<>(pedido.fontes()));
         dragon.setRaridade(pedido.raridade());
         dragon.setNumero(pedido.numero());
         dragon.setFotoPerfil(pedido.fotoPerfil().trim());

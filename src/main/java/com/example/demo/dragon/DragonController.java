@@ -33,6 +33,7 @@ public class DragonController {
      *   <li>{@code elemento} - Fogo, Água, Terra... (nome ou rótulo)</li>
      *   <li>{@code raridade} - Comum, Raro, Épico, Lendário, Mítico</li>
      *   <li>{@code numero} - número exato do dragão no livro</li>
+     *   <li>{@code fonte} - Loja, Evento ou Procriação (nome ou rótulo)</li>
      * </ul>
      * Exemplo: {@code GET /api/dragons?elemento=fogo&raridade=epico}
      */
@@ -41,12 +42,13 @@ public class DragonController {
             @RequestParam(required = false) String nome,
             @RequestParam(required = false) Elemento elemento,
             @RequestParam(required = false) Raridade raridade,
-            @RequestParam(required = false) Integer numero) {
-        return service.buscar(nome, elemento, raridade, numero);
+            @RequestParam(required = false) Integer numero,
+            @RequestParam(required = false) Fonte fonte) {
+        return service.buscar(nome, elemento, raridade, numero, fonte);
     }
 
     /**
-     * Elementos e raridades aceitos, para o front-end montar os filtros.
+     * Elementos, raridades e fontes aceitos, para o front-end montar os filtros.
      */
     @GetMapping("/opcoes")
     public OpcoesResponse opcoes() {

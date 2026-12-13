@@ -26,15 +26,18 @@ public interface DragonRepository extends JpaRepository<Dragon, Long> {
             select distinct d
             from Dragon d
             left join d.elementos e
+            left join d.fontes f
             where (cast(:nome as string) is null
                    or lower(d.nome) like lower(concat('%', cast(:nome as string), '%')))
               and (:elemento is null or e = :elemento)
               and (:raridade is null or d.raridade = :raridade)
               and (:numero is null or d.numero = :numero)
+              and (:fonte is null or f = :fonte)
             order by d.numero
             """)
     List<Dragon> buscar(@Param("nome") String nome,
                         @Param("elemento") Elemento elemento,
                         @Param("raridade") Raridade raridade,
-                        @Param("numero") Integer numero);
+                        @Param("numero") Integer numero,
+                        @Param("fonte") Fonte fonte);
 }

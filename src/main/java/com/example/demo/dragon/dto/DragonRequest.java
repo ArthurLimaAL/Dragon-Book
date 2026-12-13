@@ -1,6 +1,7 @@
 package com.example.demo.dragon.dto;
 
 import com.example.demo.dragon.Elemento;
+import com.example.demo.dragon.Fonte;
 import com.example.demo.dragon.Raridade;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -21,6 +22,9 @@ public record DragonRequest(
 
         @NotEmpty(message = "informe pelo menos um elemento")
         Set<Elemento> elementos,
+
+        @NotEmpty(message = "informe pelo menos uma fonte (loja, evento ou procriação)")
+        Set<Fonte> fontes,
 
         @NotNull(message = "a raridade é obrigatória")
         Raridade raridade,
