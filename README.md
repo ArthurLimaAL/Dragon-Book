@@ -10,12 +10,29 @@ dragão com **nome, elementos, raridade, foto de perfil e descrição**.
 1. Copie o arquivo `.env.example` para um arquivo chamado `.env` na raiz do projeto (`demo/`).
 2. Abra o [projeto no Supabase](https://supabase.com/dashboard/project/mhpopcjdxkbvdbtcacyj) e clique em **Connect**.
 3. Escolha **Session pooler** (porta `5432`) e a aba **JDBC**. Não use o Transaction pooler (porta `6543`), porque o Hibernate precisa de prepared statements.
-4. No seu `.env`, troque `SUA-REGIAO` pela região que aparece na URL do Supabase e `SUA-SENHA-DO-BANCO` pela senha do banco.
+4. Copie a URL JDBC **inteira** que o Supabase mostra e cole no seu `.env`, no lugar da linha de exemplo. Não monte a URL na mão trocando pedaços: o host muda de projeto para projeto (pode ser `aws-0-...`, `aws-1-...`, outra região...). Substitua só a senha e acrescente `&sslmode=require` no final, se a URL copiada ainda não tiver isso.
    - Se você não lembra a senha, dá para redefinir em **Project Settings > Database** no Supabase.
+   - Confira que o arquivo se chama exatamente `.env` (não `.env.txt`) e está na pasta `demo/`, ao lado do `pom.xml`.
 5. Rode a aplicação:
 
+```powershell
+# Windows (PowerShell)
+.\mvnw.cmd spring-boot:run
+```
+
 ```bash
+# Linux/macOS
 ./mvnw spring-boot:run
+```
+
+Se a conexão com o Supabase não estiver configurada, a aplicação para na hora e explica o que corrigir, em vez de mostrar só o erro genérico do Maven.
+
+### Rodar sem o Supabase (perfil local)
+
+Para testar a API sem depender do banco, suba com o perfil `local`: ele usa um banco H2 em memória, já com os dragões de exemplo. Os dados somem quando a aplicação para.
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
 O `application.properties` lê a variável `SUPABASE_DB_URL` do `.env`, então a senha nunca entra no GitHub. O arquivo `.env` já está no `.gitignore`.
