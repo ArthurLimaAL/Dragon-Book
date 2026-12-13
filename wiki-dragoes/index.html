@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wiki dos Dragões</title>
+  <meta name="description" content="Procure um dragão do Dragon City e veja as informações sobre ele.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="dragao" viewBox="0 0 200 200">
+      <path fill="var(--chifre)" d="M112 70C132 34 160 20 188 18C172 34 160 56 146 82Z"/>
+      <path fill="var(--sombra)" d="M142 92L186 70L172 96L196 102L168 116L188 138L148 132Z"/>
+      <path fill="var(--pele)" d="M96 122C104 150 98 176 82 200H176C170 168 168 140 156 112Z"/>
+      <path fill="var(--barriga)" d="M97 130C103 154 96 178 82 200H118C128 176 126 150 118 132Z"/>
+      <path fill="var(--pele)" d="M22 104C24 88 44 84 66 82C80 62 102 52 124 58C152 66 166 92 160 118C154 140 130 148 108 140C90 146 62 142 42 134C28 128 20 118 22 104Z"/>
+      <path fill="var(--barriga)" d="M28 122C52 128 80 128 108 122C104 134 90 146 66 144C48 142 34 134 28 122Z"/>
+      <path fill="none" stroke="var(--sombra)" stroke-width="4" stroke-linecap="round" d="M26 118C52 126 80 124 104 114"/>
+      <path fill="#fff" d="M44 123L49 134L55 124ZM68 124L73 134L79 122Z"/>
+      <path fill="var(--chifre)" d="M96 66C108 40 130 30 154 32C140 44 132 58 126 76Z"/>
+      <path fill="#fff6c9" d="M76 84C86 74 102 74 110 84C102 96 86 98 76 84Z"/>
+      <ellipse cx="90" cy="86" rx="4" ry="9" fill="#161a2e"/>
+      <path fill="none" stroke="var(--sombra)" stroke-width="7" stroke-linecap="round" d="M70 80C84 66 104 68 116 80"/>
+      <ellipse cx="36" cy="100" rx="4" ry="3" fill="var(--sombra)"/>
+    </symbol>
+  </svg>
+
+  <div class="tela">
+    <main class="principal">
+      <header>
+        <h1>Wiki dos Dragões</h1>
+        <p>Procure um dragão do Dragon City e veja todas as informações sobre ele.</p>
+      </header>
+      <a class="comecar" href="busca.html">COMEÇAR</a>
+    </main>
+
+    <aside class="galeria" aria-label="Alguns dragões">
+      <figure class="dragao dragao--fogo">
+        <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ilustração de um dragão de fogo"><use href="#dragao"/></svg>
+        <figcaption>Fogo</figcaption>
+      </figure>
+      <figure class="dragao dragao--agua">
+        <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ilustração de um dragão de água"><use href="#dragao"/></svg>
+        <figcaption>Água</figcaption>
+      </figure>
+      <figure class="dragao dragao--natureza">
+        <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ilustração de um dragão da natureza"><use href="#dragao"/></svg>
+        <figcaption>Natureza</figcaption>
+      </figure>
+    </aside>
+  </div>
+</body>
+</html>
