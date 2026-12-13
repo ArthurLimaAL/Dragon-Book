@@ -1,0 +1,40 @@
+package com.example.demo.dragon.dto;
+
+import com.example.demo.dragon.Elemento;
+import com.example.demo.dragon.Raridade;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
+import java.util.Set;
+
+/**
+ * Corpo usado no cadastro (POST) e na edição (PUT) de um dragão.
+ */
+public record DragonRequest(
+
+        @NotBlank(message = "o nome é obrigatório")
+        @Size(max = 120, message = "o nome deve ter no máximo 120 caracteres")
+        String nome,
+
+        @NotEmpty(message = "informe pelo menos um elemento")
+        Set<Elemento> elementos,
+
+        @NotNull(message = "a raridade é obrigatória")
+        Raridade raridade,
+
+        @NotNull(message = "o número é obrigatório")
+        @Positive(message = "o número deve ser maior que zero")
+        Integer numero,
+
+        @NotBlank(message = "a foto de perfil é obrigatória")
+        @Size(max = 1000, message = "a foto de perfil deve ter no máximo 1000 caracteres")
+        String fotoPerfil,
+
+        @NotBlank(message = "a descrição é obrigatória")
+        @Size(max = 4000, message = "a descrição deve ter no máximo 4000 caracteres")
+        String descricao
+) {
+}

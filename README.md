@@ -1,10 +1,13 @@
 # Dragon-Book
 
-Aplicação Spring Boot conectada ao banco PostgreSQL do Supabase.
+API Spring Boot (back-end) conectada ao banco PostgreSQL do Supabase.
+
+O usuário pesquisa por **nome**, **elemento**, **raridade** e **número**, e a API devolve o
+dragão com **nome, elementos, raridade, foto de perfil e descrição**.
 
 ## Como conectar no Supabase
 
-1. Copie o arquivo `.env.example` para um arquivo chamado `.env` na raiz do projeto.
+1. Copie o arquivo `.env.example` para um arquivo chamado `.env` na raiz do projeto (`demo/`).
 2. Abra o [projeto no Supabase](https://supabase.com/dashboard/project/mhpopcjdxkbvdbtcacyj) e clique em **Connect**.
 3. Escolha **Session pooler** (porta `5432`) e a aba **JDBC**. Não use o Transaction pooler (porta `6543`), porque o Hibernate precisa de prepared statements.
 4. No seu `.env`, troque `SUA-REGIAO` pela região que aparece na URL do Supabase e `SUA-SENHA-DO-BANCO` pela senha do banco.
@@ -18,3 +21,98 @@ Aplicação Spring Boot conectada ao banco PostgreSQL do Supabase.
 O `application.properties` lê a variável `SUPABASE_DB_URL` do `.env`, então a senha nunca entra no GitHub. O arquivo `.env` já está no `.gitignore`.
 
 Quando for publicar o app em algum serviço, cadastre a mesma variável `SUPABASE_DB_URL` nas variáveis de ambiente de lá, em vez de enviar o `.env`.
+
+## Endpoints
+
+Base: `http://localhost:8080/api/dragons`
+
+| Método | Caminho | O que faz |
+| --- | --- | --- |
+| `GET` | `/api/dragons` | Busca dragões. Todos os filtros são opcionais e combináveis. |
+| `GET` | `/api/dragons/opcoes` | Lista os elementos e raridades aceitos (para montar os filtros no front). |
+| `GET` | `/api/dragons/{id}` | Busca um dragão pelo id. |
+| `POST` | `/api/dragons` | Cadastra um dragão. |
+| `PUT` | `/api/dragons/{id}` | Atualiza um dragão. |
+| `DELETE` | `/api/dragons/{id}` | Remove um dragão. |
+
+### Filtros da busca
+
+| Parâmetro | Exemplo | Observação |
+| --- | --- | --- |
+| `nome` | `?nome=ign` | Procura o trecho no nome, ignorando maiúsculas/minúsculas. |
+| `elemento` | `?elemento=fogo` | Aceita `fogo`, `Fogo`, `FOGO` ou `agua` (sem acento). |
+| `raridade` | `?raridade=lendario` | Aceita `lendario`, `Lendário`, `LENDARIO`... |
+| `numero` | `?numero=3` | Número exato do dragão no livro. |
+
+```bash
+# todos os dragões
+curl http://localhost:8080/api/dragons
+
+# busca combinando filtros
+curl "http://localhost:8080/api/dragons?elemento=agua&raridade=raro"
+
+# cadastro
+curl -X POST http://localhost:8080/api/dragons \
+  -H "Content-Type: application/json" \
+  -d '{"nome":"Fumarel","elementos":["FOGO","AR"],"raridade":"epico","numero":10, "fotoPerfil":"https://exemplo.com/fumarel.png","descricao":"Dragão feito de fumaça."}'
+```
+
+Resposta da busca (lista, na ordem do número):
+
+```json
+[
+  {
+    "id": 1,
+    "nome": "Ignis",
+    "elementos": ["FOGO"],
+    "raridade": "COMUM",
+    "numero": 1,
+    "fotoPerfil": "https://exemplo.com/ignis.png",
+    "descricao": "Filhote agitado que vive perto de vulcões."
+  }
+]
+```
+
+Erros seguem sempre o mesmo formato, com mensagens em português:
+
+```json
+{
+  "momento": "2026-12-13T13:00:02Z",
+  "status": 400,
+  "mensagem": "Elemento inválido: 'fumaca'. Valores aceitos: Fogo, Água, Terra, Ar, Gelo, Metal, Natureza, Magia, Luz, Trevas, Guerra, Sonho, Felicidade, Beleza, Caos.",
+  "caminho": "/api/dragons"
+}
+```
+
+- `400` dados inválidos (campos vazios, elemento/raridade desconhecidos)
+- `404` dragão não encontrado
+- `409` número de dragão repetido
+
+## Tabelas criadas no Supabase
+
+O `spring.jpa.hibernate.ddl-auto=update` cria (e mantém) tudo automaticamente:
+
+- `dragons` — `id`, `nome`, `raridade`, `numero` (único), `foto_perfil`, `descricao`
+- `dragon_elementos` — `dragon_id` + `elemento` (um dragão pode ter vários elementos)
+
+## Elementos e raridades
+
+Os valores ficam em `Elemento.java` e `Raridade.java`. Para acrescentar um elemento
+novo (ex.: `VENENO("Veneno")`), basta adicionar a constante: a validação, a busca e o
+endpoint `/opcoes` passam a aceitá-lo automaticamente.
+
+## Dados de exemplo
+
+Para já ver a API com dados, suba com o seed ligado (só roda se a tabela estiver vazia):
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--app.seed.enabled=true
+```
+
+## Testes
+
+Os testes usam H2 em memória (não tocam no Supabase):
+
+```bash
+./mvnw test
+```
