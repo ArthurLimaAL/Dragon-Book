@@ -1,3 +1,11 @@
+// Endereço da API (back-end Spring Boot). Se a página for servida pela
+// própria API (porta 8080), usa o mesmo endereço; senão, aponta para o
+// back-end rodando no computador de quem está testando.
+const API_BASE = location.port === "8080" ? "" : "http://localhost:8080";
+
+// Dragões vindos da API (preenchido em carregar()).
+let DRAGOES = [];
+
 // Cor de cada elemento (usada no desenho e nas etiquetas)
 const CORES = {
   "Terra": "#b5835a", "Fogo": "#e8552d", "Água": "#2f8fe0", "Natureza": "#4fae52", "Elétrico": "#f2c230",
@@ -35,13 +43,7 @@ function criarOpcoes(grupo, valores) {
   }
 }
 
-function criarImagem(dragao) {
-  if (dragao.imagem) {
-    const img = criar("img");
-    img.src = dragao.imagem;
-    img.alt = "";
-    return img;
-  }
+function criarDesenho() {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 200 200");
@@ -52,9 +54,19 @@ function criarImagem(dragao) {
   return svg;
 }
 
+function criarImagem(dragao) {
+  if (!dragao.imagem) return criarDesenho();
+  const img = criar("img");
+  img.src = dragao.imagem;
+  img.alt = "";
+  // Se a foto ainda não existir, volta para o desenho colorido.
+  img.addEventListener("error", () => img.replaceWith(criarDesenho()));
+  return img;
+}
+
 // Define as cores do desenho conforme o primeiro elemento
 function pintar(el, dragao) {
-  const cor = CORES[dragao.elementos[0]];
+  const cor = CORES[dragao.elementos[0]] || "#8a93a8";
   el.style.setProperty("--pele", cor);
   el.style.setProperty("--sombra", `color-mix(in srgb, ${cor}, #000 35%)`);
   el.style.setProperty("--barriga", `color-mix(in srgb, ${cor}, #fff 55%)`);
@@ -64,7 +76,7 @@ function pintar(el, dragao) {
 function criarEtiquetas(dragao) {
   return dragao.elementos.map((elemento) => {
     const etiqueta = criar("span", "", elemento);
-    etiqueta.style.setProperty("--cor", CORES[elemento]);
+    etiqueta.style.setProperty("--cor", CORES[elemento] || "#8a93a8");
     return etiqueta;
   });
 }
@@ -72,7 +84,7 @@ function criarEtiquetas(dragao) {
 function abrirDetalhe(dragao) {
   pintar($("#detalhe"), dragao);
   $("#detalhe-nome").textContent = dragao.nome;
-  $("#detalhe-raridade").textContent = dragao.raridade;
+  $("#detalhe-raridade").textContent = `Nº ${dragao.numero} · ${dragao.raridade}`;
   $("#detalhe-foto").replaceChildren(criarImagem(dragao));
   $("#detalhe-elementos").replaceChildren(...criarEtiquetas(dragao));
   $("#detalhe-fontes").textContent = dragao.fontes.join(" · ");
@@ -96,7 +108,7 @@ function criarCartao(dragao) {
   item.append(
     criarImagem(dragao),
     criar("h2", "", dragao.nome),
-    criar("p", "raridade", dragao.raridade),
+    criar("p", "raridade", `Nº ${dragao.numero} · ${dragao.raridade}`),
     etiquetas,
     criar("p", "fontes", dragao.fontes.join(" · ")),
     abrir
@@ -125,7 +137,9 @@ function atualizar() {
 
   lista.replaceChildren(...achados.map(criarCartao));
   $("#contagem").textContent = achados.length === 1 ? "1 dragão" : `${achados.length} dragões`;
-  $("#vazio").hidden = achados.length > 0;
+  const vazio = $("#vazio");
+  vazio.textContent = "Nenhum dragão encontrado. Tente outro nome ou limpe os filtros.";
+  vazio.hidden = achados.length > 0;
 
   const total = elementos.length + raridades.length + fontes.length;
   $("#total-filtros").textContent = total ? `(${total})` : "";
@@ -137,9 +151,6 @@ $("#detalhe").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) e.currentTarget.close();
 });
 
-criarOpcoes("elementos", ELEMENTOS);
-criarOpcoes("raridades", RARIDADES);
-criarOpcoes("fontes", FONTES);
 
 busca.addEventListener("input", atualizar);
 filtros.addEventListener("change", atualizar);
@@ -157,4 +168,57 @@ const ajustarPainel = () => (painel.open = desktop.matches);
 desktop.addEventListener("change", ajustarPainel);
 ajustarPainel();
 
-atualizar();
+// fotoPerfil pode ser uma URL, um caminho ("imagens/terra.webp") ou só o
+// nome do arquivo ("Terra_Dragon_i1.webp"), que procuramos em imagens/.
+function caminhoFoto(fotoPerfil) {
+  if (!fotoPerfil) return null;
+  if (/^https?:\/\//.test(fotoPerfil) || fotoPerfil.includes("/")) return fotoPerfil;
+  return `imagens/${fotoPerfil}`;
+}
+
+// Busca as opções de filtro e os dragões na API e monta a tela.
+// A API devolve os valores em código (TERRA, COMUM, LOJA); o endpoint
+// /opcoes diz o rótulo bonito de cada um (Terra, Comum, Loja).
+async function carregar() {
+  const vazio = $("#vazio");
+  vazio.textContent = "Carregando dragões da API...";
+  vazio.hidden = false;
+  try {
+    const [respOpcoes, respDragoes] = await Promise.all([
+      fetch(`${API_BASE}/api/dragons/opcoes`),
+      fetch(`${API_BASE}/api/dragons`),
+    ]);
+    if (!respOpcoes.ok || !respDragoes.ok) throw new Error("resposta da API não foi ok");
+    const opcoes = await respOpcoes.json();
+    const dragoes = await respDragoes.json();
+
+    const rotulos = Object.fromEntries(
+      [...opcoes.elementos, ...opcoes.raridades, ...opcoes.fontes].map((o) => [o.valor, o.rotulo]));
+    const rotulo = (valor) => rotulos[valor] || valor;
+
+    criarOpcoes("elementos", opcoes.elementos.map((o) => o.rotulo));
+    criarOpcoes("raridades", opcoes.raridades.map((o) => o.rotulo));
+    criarOpcoes("fontes", opcoes.fontes.map((o) => o.rotulo));
+
+    DRAGOES = dragoes.map((d) => ({
+      nome: d.nome,
+      numero: d.numero,
+      elementos: d.elementos.map(rotulo),
+      raridade: rotulo(d.raridade),
+      fontes: (d.fontes || []).map(rotulo),
+      descricao: d.descricao,
+      imagem: caminhoFoto(d.fotoPerfil),
+    }));
+
+    atualizar();
+  } catch (erro) {
+    console.error("Falha ao carregar da API:", erro);
+    $("#contagem").textContent = "";
+    vazio.textContent =
+      "Não consegui falar com a API. Confira se o back-end está rodando " +
+      "(.\mvnw.cmd spring-boot:run) e recarregue a página.";
+    vazio.hidden = false;
+  }
+}
+
+carregar();
