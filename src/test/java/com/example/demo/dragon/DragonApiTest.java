@@ -39,13 +39,13 @@ class DragonApiTest {
     void popular() {
         repositorio.deleteAll();
         repositorio.saveAll(List.of(
-                new Dragon("Ignis", Set.of(Elemento.FOGO), Raridade.COMUM, 1,
+                new Dragon("Ignis", Set.of(Elemento.FOGO), Set.of(Fonte.LOJA), Raridade.COMUM, 1,
                         "https://exemplo.com/ignis.png", "Dragão de fogo."),
-                new Dragon("Aquor", Set.of(Elemento.AGUA), Raridade.RARO, 2,
+                new Dragon("Aquor", Set.of(Elemento.AGUA), Set.of(Fonte.LOJA), Raridade.RARO, 2,
                         "https://exemplo.com/aquor.png", "Dragão de água."),
-                new Dragon("Glacies", Set.of(Elemento.GELO, Elemento.AGUA), Raridade.RARO, 3,
+                new Dragon("Glacies", Set.of(Elemento.GELO, Elemento.AGUA), Set.of(Fonte.EVENTO, Fonte.PROCRIACAO), Raridade.RARO, 3,
                         "https://exemplo.com/glacies.png", "Dragão de gelo."),
-                new Dragon("Zephyros", Set.of(Elemento.AR, Elemento.SONHO), Raridade.LENDARIO, 4,
+                new Dragon("Zephyros", Set.of(Elemento.AR, Elemento.SONHO), Set.of(Fonte.EVENTO), Raridade.LENDARIO, 4,
                         "https://exemplo.com/zephyros.png", "Dragão dos sonhos.")));
     }
 
@@ -99,6 +99,16 @@ class DragonApiTest {
     }
 
     @Test
+    @DisplayName("GET /api/dragons?fonte= aceita minúsculas e sem acento")
+    void buscarPorFonte() throws Exception {
+        mockMvc.perform(get("/api/dragons").param("fonte", "procriacao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nome").value("Glacies"))
+                .andExpect(jsonPath("$[0].fontes", hasItems("EVENTO", "PROCRIACAO")));
+    }
+
+    @Test
     @DisplayName("filtros podem ser combinados")
     void buscarCombinandoFiltros() throws Exception {
         mockMvc.perform(get("/api/dragons")
@@ -120,12 +130,15 @@ class DragonApiTest {
     }
 
     @Test
-    @DisplayName("GET /api/dragons/opcoes lista elementos e raridades para o front-end")
+    @DisplayName("GET /api/dragons/opcoes lista elementos, raridades e fontes para o front-end")
     void opcoes() throws Exception {
         mockMvc.perform(get("/api/dragons/opcoes"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.elementos.length()").value(Elemento.values().length))
                 .andExpect(jsonPath("$.raridades.length()").value(Raridade.values().length))
+                .andExpect(jsonPath("$.fontes.length()").value(Fonte.values().length))
+                .andExpect(jsonPath("$.fontes[2].valor").value("PROCRIACAO"))
+                .andExpect(jsonPath("$.fontes[2].rotulo").value("Procriação"))
                 .andExpect(jsonPath("$.raridades[2].valor").value("EPICO"))
                 .andExpect(jsonPath("$.raridades[2].rotulo").value("Épico"));
     }
@@ -146,6 +159,7 @@ class DragonApiTest {
                 {
                   "nome": "Fumarel",
                   "elementos": ["FOGO", "Ar"],
+                  "fontes": ["LOJA", "procriacao"],
                   "raridade": "epico",
                   "numero": 10,
                   "fotoPerfil": "https://exemplo.com/fumarel.png",
@@ -158,6 +172,7 @@ class DragonApiTest {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.nome").value("Fumarel"))
                 .andExpect(jsonPath("$.elementos", hasItems("FOGO", "AR")))
+                .andExpect(jsonPath("$.fontes", hasItems("LOJA", "PROCRIACAO")))
                 .andExpect(jsonPath("$.raridade").value("EPICO"))
                 .andExpect(jsonPath("$.numero").value(10));
     }
@@ -169,6 +184,7 @@ class DragonApiTest {
                 {
                   "nome": "Outro",
                   "elementos": ["FOGO"],
+                  "fontes": ["LOJA"],
                   "raridade": "comum",
                   "numero": 1,
                   "fotoPerfil": "https://exemplo.com/outro.png",
@@ -188,6 +204,7 @@ class DragonApiTest {
                 {
                   "nome": " ",
                   "elementos": [],
+                  "fontes": [],
                   "raridade": null,
                   "numero": 0,
                   "fotoPerfil": "",
@@ -201,6 +218,7 @@ class DragonApiTest {
                 .andExpect(jsonPath("$.detalhes", hasItems(
                         containsString("nome"),
                         containsString("elementos"),
+                        containsString("fontes"),
                         containsString("raridade"),
                         containsString("numero"))));
     }
@@ -212,6 +230,7 @@ class DragonApiTest {
                 {
                   "nome": "Ignis Renascido",
                   "elementos": ["FOGO", "MAGIA"],
+                  "fontes": ["EVENTO"],
                   "raridade": "lendario",
                   "numero": 1,
                   "fotoPerfil": "https://exemplo.com/ignis-novo.png",
@@ -248,7 +267,7 @@ class DragonApiTest {
     }
 
     private Long idDo(String nome) {
-        return repositorio.buscar(nome, null, null, null).stream()
+        return repositorio.buscar(nome, null, null, null, null).stream()
                 .filter(dragon -> dragon.getNome().equals(nome))
                 .findFirst()
                 .orElseThrow()

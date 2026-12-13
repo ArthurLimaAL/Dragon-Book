@@ -2,6 +2,7 @@ package com.example.demo.dragon.dto;
 
 import com.example.demo.dragon.Dragon;
 import com.example.demo.dragon.Elemento;
+import com.example.demo.dragon.Fonte;
 import com.example.demo.dragon.Raridade;
 
 import java.util.LinkedHashSet;
@@ -15,6 +16,7 @@ public record DragonResponse(
         Long id,
         String nome,
         Set<Elemento> elementos,
+        Set<Fonte> fontes,
         Raridade raridade,
         Integer numero,
         String fotoPerfil,
@@ -26,6 +28,7 @@ public record DragonResponse(
                 dragon.getId(),
                 dragon.getNome(),
                 new LinkedHashSet<>(dragon.getElementos()),
+                new LinkedHashSet<>(dragon.getFontes()),
                 dragon.getRaridade(),
                 dragon.getNumero(),
                 dragon.getFotoPerfil(),
