@@ -240,6 +240,13 @@ class DragonApiTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    @DisplayName("GET /favicon.ico devolve 404, não 500")
+    void faviconNaoEhErroDoServidor() throws Exception {
+        mockMvc.perform(get("/favicon.ico"))
+                .andExpect(status().isNotFound());
+    }
+
     private Long idDo(String nome) {
         return repositorio.buscar(nome, null, null, null).stream()
                 .filter(dragon -> dragon.getNome().equals(nome))

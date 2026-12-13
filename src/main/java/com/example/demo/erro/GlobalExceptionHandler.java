@@ -11,6 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 
@@ -25,6 +26,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ApiErro> tratarNaoEncontrado(RecursoNaoEncontradoException ex, HttpServletRequest requisicao) {
         return resposta(HttpStatus.NOT_FOUND, ex.getMessage(), List.of(), requisicao);
+    }
+
+    /**
+     * Recurso que não existe (ex.: o favicon.ico que o navegador pede sozinho)
+     * é um 404 comum, não um erro do servidor — e não precisa encher o log.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErro> tratarRecursoInexistente(NoResourceFoundException ex, HttpServletRequest requisicao) {
+        return resposta(HttpStatus.NOT_FOUND, "Recurso não encontrado.", List.of(), requisicao);
     }
 
     @ExceptionHandler(ConflitoException.class)
