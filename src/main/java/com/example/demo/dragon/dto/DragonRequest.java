@@ -21,9 +21,11 @@ public record DragonRequest(
         String nome,
 
         @NotEmpty(message = "informe pelo menos um elemento")
+        @Size(max = 2, message = "um dragão pode ter no máximo dois elementos")
         Set<Elemento> elementos,
 
         @NotEmpty(message = "informe pelo menos uma fonte (loja, evento ou procriação)")
+        @Size(max = 2, message = "um dragão pode ter no máximo duas fontes")
         Set<Fonte> fontes,
 
         @NotNull(message = "a raridade é obrigatória")

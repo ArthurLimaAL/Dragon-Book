@@ -113,8 +113,8 @@ Erros seguem sempre o mesmo formato, com mensagens em português:
 O `spring.jpa.hibernate.ddl-auto=update` cria (e mantém) tudo automaticamente:
 
 - `dragons` — `id`, `nome`, `raridade`, `numero` (único), `foto_perfil`, `descricao`
-- `dragon_elementos` — `dragon_id` + `elemento` (um dragão pode ter vários elementos)
-- `dragon_fontes` — `dragon_id` + `fonte` (loja, evento e/ou procriação)
+- `dragon_elementos` — uma linha por dragão: `dragon_id` + `elemento` + `elemento_2` (segundo elemento, se houver)
+- `dragon_fontes` — uma linha por dragão: `dragon_id` + `fonte` + `fonte_2` (segunda fonte, se houver)
 
 ## Elementos, raridades e fontes
 

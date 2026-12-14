@@ -1,8 +1,7 @@
 package com.example.demo.dragon;
 
-import jakarta.persistence.CollectionTable;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -10,22 +9,24 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
  * Um dragão do "livro de dragões".
  *
- * <p>Os elementos e as fontes ficam em tabelas filhas
- * ({@code dragon_elementos} e {@code dragon_fontes}),
- * porque um dragão pode ter mais de um de cada.</p>
+ * <p>Os elementos ficam na tabela {@code dragon_elementos} e as fontes na
+ * {@code dragon_fontes}, uma linha por dragão: o primeiro valor na coluna
+ * principal ({@code elemento}/{@code fonte}) e o segundo, se houver, em
+ * {@code elemento_2}/{@code fonte_2}. Para o resto do código, os dois
+ * continuam sendo conjuntos ({@link #getElementos()} e {@link #getFontes()}).</p>
  */
 @Entity
 @Table(name = "dragons", uniqueConstraints = {
@@ -43,18 +44,16 @@ public class Dragon {
     @Column(nullable = false, length = 120)
     private String nome;
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "dragon_elementos", joinColumns = @JoinColumn(name = "dragon_id"))
-    @Enumerated(EnumType.STRING)
-    @Column(name = "elemento", nullable = false, length = 30)
-    private Set<Elemento> elementos = new LinkedHashSet<>();
+    @OneToOne(mappedBy = "dragon", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private DragonElementos elementosRow;
 
-    /** Jeitos de obter o dragão: loja, evento e/ou procriação. */
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "dragon_fontes", joinColumns = @JoinColumn(name = "dragon_id"))
-    @Enumerated(EnumType.STRING)
-    @Column(name = "fonte", nullable = false, length = 30)
-    private Set<Fonte> fontes = new LinkedHashSet<>();
+    /** Jeitos de obter o dragão: loja, evento e/ou procriação (no máximo dois). */
+    @OneToOne(mappedBy = "dragon", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private DragonFontes fontesRow;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -74,11 +73,33 @@ public class Dragon {
     public Dragon(String nome, Set<Elemento> elementos, Set<Fonte> fontes, Raridade raridade, Integer numero,
                   String fotoPerfil, String descricao) {
         this.nome = nome;
-        this.elementos = new LinkedHashSet<>(elementos);
-        this.fontes = new LinkedHashSet<>(fontes);
+        setElementos(elementos);
+        setFontes(fontes);
         this.raridade = raridade;
         this.numero = numero;
         this.fotoPerfil = fotoPerfil;
         this.descricao = descricao;
+    }
+
+    public Set<Elemento> getElementos() {
+        return elementosRow == null ? Set.of() : elementosRow.valores();
+    }
+
+    public void setElementos(Set<Elemento> elementos) {
+        if (elementosRow == null) {
+            elementosRow = new DragonElementos(this);
+        }
+        elementosRow.definir(elementos);
+    }
+
+    public Set<Fonte> getFontes() {
+        return fontesRow == null ? Set.of() : fontesRow.valores();
+    }
+
+    public void setFontes(Set<Fonte> fontes) {
+        if (fontesRow == null) {
+            fontesRow = new DragonFontes(this);
+        }
+        fontesRow.definir(fontes);
     }
 }
