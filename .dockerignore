@@ -1,0 +1,7 @@
+.git
+target/
+wiki-dragoes/
+.env
+.env.*
+!.env.example
+log.txt
