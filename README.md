@@ -1,53 +1,51 @@
-# Dragon-Book
+# Dragon-Wiki
 
-API Spring Boot (back-end) conectada ao banco PostgreSQL do Supabase.
+Wiki de dragões feita de duas partes: uma **API em Java (Spring Boot)** conectada ao PostgreSQL do Supabase e um **front-end em HTML/CSS/JS** na pasta `wiki-dragoes/`.
 
-O usuário pesquisa por **nome**, **elemento**, **raridade**, **número** e **fonte** (loja,
-evento ou procriação), e a API devolve o dragão com **nome, elementos, fontes, raridade,
-foto de perfil e descrição**.
+Dá para pesquisar dragões por **nome**, **elemento**, **raridade**, **número** ou **fonte** e receber **nome, elementos, fontes, raridade, foto de perfil e descrição**.
 
-## Como conectar no Supabase
+## Como rodar
 
-1. Copie o arquivo `.env.example` para um arquivo chamado `.env` na raiz do projeto (`demo/`).
-2. Abra o [projeto no Supabase](https://supabase.com/dashboard/project/mhpopcjdxkbvdbtcacyj) e clique em **Connect**.
-3. Escolha **Session pooler** (porta `5432`) e a aba **JDBC**. Não use o Transaction pooler (porta `6543`), porque o Hibernate precisa de prepared statements.
-4. Copie a URL JDBC **inteira** que o Supabase mostra e cole no seu `.env`, no lugar da linha de exemplo. Não monte a URL na mão trocando pedaços: o host muda de projeto para projeto (pode ser `aws-0-...`, `aws-1-...`, outra região...). Substitua só a senha e acrescente `&sslmode=require` no final, se a URL copiada ainda não tiver isso.
-   - Se você não lembra a senha, dá para redefinir em **Project Settings > Database** no Supabase.
-   - Confira que o arquivo se chama exatamente `.env` (não `.env.txt`) e está na pasta `demo/`, ao lado do `pom.xml`.
-5. Rode a aplicação:
+### Sem banco (jeito mais rápido de testar)
 
-```powershell
-# Windows (PowerShell)
-.\mvnw.cmd spring-boot:run
-```
-
-```bash
-# Linux/macOS
-./mvnw spring-boot:run
-```
-
-Se a conexão com o Supabase não estiver configurada, a aplicação para na hora e explica o que corrigir, em vez de mostrar só o erro genérico do Maven.
-
-### Rodar sem o Supabase (perfil local)
-
-Para testar a API sem depender do banco, suba com o perfil `local`: ele usa um banco H2 em memória, já com os dragões de exemplo. Os dados somem quando a aplicação para.
+Usa um banco H2 em memória, que já vem com dragões de exemplo. Os dados somem quando a aplicação para.
 
 ```powershell
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-O `application.properties` lê a variável `SUPABASE_DB_URL` do `.env`, então a senha nunca entra no GitHub. O arquivo `.env` já está no `.gitignore`.
+No Linux/macOS: `./mvnw spring-boot:run -Dspring-boot.run.profiles=local`
 
-Quando for publicar o app em algum serviço, cadastre a mesma variável `SUPABASE_DB_URL` nas variáveis de ambiente de lá, em vez de enviar o `.env`.
+### Conectado ao Supabase
 
-## Endpoints
+1. Copie `.env.example` para um arquivo chamado `.env` na raiz do projeto (ao lado do `pom.xml`). Confira que o nome é exatamente `.env` (não `.env.txt`).
+2. Abra o [projeto no Supabase](https://supabase.com/dashboard/project/mhpopcjdxkbvdbtcacyj), clique em **Connect** → **Session pooler** (porta `5432`) → aba **JDBC**.
+   - Não use o Transaction pooler (porta `6543`): o Hibernate precisa de prepared statements.
+3. Cole a URL JDBC **inteira** no `.env`. O host muda de projeto para projeto (`aws-0-...`, `aws-1-...`, outra região...), então não monte a URL na mão: substitua só a senha e garanta `&sslmode=require` no final.
+4. Rode:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+No Linux/macOS: `./mvnw spring-boot:run`
+
+Se a conexão não estiver configurada, a aplicação para na hora e explica o que corrigir.
+
+### Onde ficam as configurações
+
+- O `.env` guarda a variável `SUPABASE_DB_URL` e está no `.gitignore`, então a senha nunca vai para o GitHub.
+- Em deploy, cadastre a mesma variável `SUPABASE_DB_URL` nas variáveis de ambiente do serviço, em vez de enviar o `.env`.
+- A porta é `8080` localmente; em serviços como o Render vale a variável `PORT`. O `Dockerfile` já está pronto para isso.
+
+## API
 
 Base: `http://localhost:8080/api/dragons`
 
 | Método | Caminho | O que faz |
 | --- | --- | --- |
 | `GET` | `/api/dragons` | Busca dragões. Todos os filtros são opcionais e combináveis. |
-| `GET` | `/api/dragons/opcoes` | Lista os elementos, raridades e fontes aceitos (para montar os filtros no front). |
+| `GET` | `/api/dragons/opcoes` | Lista elementos, raridades e fontes aceitos (para montar os filtros no front). |
 | `GET` | `/api/dragons/{id}` | Busca um dragão pelo id. |
 | `POST` | `/api/dragons` | Cadastra um dragão. |
 | `PUT` | `/api/dragons/{id}` | Atualiza um dragão. |
@@ -57,10 +55,10 @@ Base: `http://localhost:8080/api/dragons`
 
 | Parâmetro | Exemplo | Observação |
 | --- | --- | --- |
-| `nome` | `?nome=ign` | Procura o trecho no nome, ignorando maiúsculas/minúsculas. |
+| `nome` | `?nome=ign` | Trecho do nome, ignora maiúsculas/minúsculas. |
 | `elemento` | `?elemento=fogo` | Aceita `fogo`, `Fogo`, `FOGO` ou `agua` (sem acento). |
 | `raridade` | `?raridade=lendario` | Aceita `lendario`, `Lendário`, `LENDARIO`... |
-| `fonte` | `?fonte=loja` | Aceita `loja`, `evento`, `procriacao` (sem acento)... |
+| `fonte` | `?fonte=loja` | Aceita `loja`, `evento`, `procriacao`... |
 | `numero` | `?numero=3` | Número exato do dragão no livro. |
 
 ```bash
@@ -73,10 +71,10 @@ curl "http://localhost:8080/api/dragons?elemento=agua&raridade=raro"
 # cadastro
 curl -X POST http://localhost:8080/api/dragons \
   -H "Content-Type: application/json" \
-  -d '{"nome":"Fumarel","elementos":["FOGO","AR"],"fontes":["LOJA","PROCRIACAO"],"raridade":"epico","numero":10, "fotoPerfil":"https://exemplo.com/fumarel.png","descricao":"Dragão feito de fumaça."}'
+  -d '{"nome":"Fumarel","elementos":["FOGO","AR"],"fontes":["LOJA","PROCRIACAO"],"raridade":"epico","numero":10,"fotoPerfil":"https://exemplo.com/fumarel.png","descricao":"Dragão feito de fumaça."}'
 ```
 
-Resposta da busca (lista, na ordem do número):
+Resposta da busca (lista, ordenada por `numero`):
 
 ```json
 [
@@ -93,67 +91,61 @@ Resposta da busca (lista, na ordem do número):
 ]
 ```
 
-Erros seguem sempre o mesmo formato, com mensagens em português:
+### Erros
+
+Todos os erros seguem o mesmo formato, com mensagem em português:
 
 ```json
 {
   "momento": "2026-12-13T13:00:02Z",
   "status": 400,
-  "mensagem": "Elemento inválido: 'fumaca'. Valores aceitos: Fogo, Água, Terra, Ar, Gelo, Metal, Natureza, Magia, Luz, Trevas, Guerra, Sonho, Felicidade, Beleza, Caos.",
+  "mensagem": "Elemento inválido: 'fumaca'. Valores aceitos: Fogo, Água, Terra, Ar, ...",
   "caminho": "/api/dragons"
 }
 ```
 
-- `400` dados inválidos (campos vazios, elemento/raridade/fonte desconhecidos)
+- `400` dados inválidos (campos vazios ou elemento/raridade/fonte desconhecidos)
 - `404` dragão não encontrado
 - `409` número de dragão repetido
 
-## Tabelas criadas no Supabase
-
-O `spring.jpa.hibernate.ddl-auto=update` cria (e mantém) tudo automaticamente:
-
-- `dragons` — `id`, `nome`, `raridade`, `numero` (único), `foto_perfil`, `descricao`
-- `dragon_elementos` — uma linha por dragão: `dragon_id` + `elemento` + `elemento_2` (segundo elemento, se houver)
-- `dragon_fontes` — uma linha por dragão: `dragon_id` + `fonte` + `fonte_2` (segunda fonte, se houver)
-
-## Elementos, raridades e fontes
-
-Os valores ficam em `Elemento.java`, `Raridade.java` e `Fonte.java`. Para acrescentar um elemento
-novo (ex.: `VENENO("Veneno")`), basta adicionar a constante: a validação, a busca e o
-endpoint `/opcoes` passam a aceitá-lo automaticamente.
-
 ## Dados de exemplo
 
-Para já ver a API com dados, suba com o seed ligado (só roda se a tabela estiver vazia):
+Para ver a API com dados no Supabase, suba com o seed ligado (só cadastra se a tabela estiver vazia):
 
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=--app.seed.enabled=true
 ```
 
+## Valores aceitos
+
+- **Elementos:** Fogo, Água, Terra, Ar, Gelo, Metal, Natureza, Magia, Luz, Trevas, Guerra, Sonho, Felicidade, Beleza, Caos
+- **Raridades:** Comum, Raro, Épico, Lendário, Mítico
+- **Fontes:** Loja, Evento, Procriação
+
+Eles ficam em `Elemento.java`, `Raridade.java` e `Fonte.java`. Para acrescentar um valor novo, basta adicionar uma constante (ex.: `VENENO("Veneno")`): validação, busca e `/opcoes` passam a aceitá-lo automaticamente.
+
+## Banco de dados
+
+O `spring.jpa.hibernate.ddl-auto=update` cria e mantém as tabelas sozinho:
+
+- `dragons` — `id`, `nome`, `raridade`, `numero` (único), `foto_perfil`, `descricao`
+- `dragon_elementos` — `dragon_id`, `elemento`, `elemento_2`
+- `dragon_fontes` — `dragon_id`, `fonte`, `fonte_2`
+
+## Front-end (`wiki-dragoes/`)
+
+HTML, CSS e JavaScript puros, sem build. Ele busca dragões e opções de filtro direto na API (`/api/dragons` e `/api/dragons/opcoes`), então não há lista fixa no código: cadastrou no banco, aparece na wiki.
+
+1. Suba o back-end e deixe rodando na porta 8080.
+2. Abra `wiki-dragoes/index.html` no navegador (ou use a extensão Live Server do VS Code na pasta `wiki-dragoes/`).
+3. Clique em COMEÇAR.
+
+Se a página dizer que não conseguiu falar com a API, provavelmente o back-end está parado. A foto vem de `wiki-dragoes/imagens/` pelo nome em `fotoPerfil` (ou da URL completa, se for um endereço); enquanto a imagem não existir, aparece um desenho colorido no lugar.
+
 ## Testes
 
-Os testes usam H2 em memória (não tocam no Supabase):
+Os testes usam H2 em memória e não tocam no Supabase:
 
 ```bash
 ./mvnw test
 ```
-
-## Front-end (wiki-dragoes)
-
-A pasta `wiki-dragoes/` é o front-end (HTML, CSS e JavaScript puros, sem
-build). Ela busca os dragões e as opções de filtro direto na API
-(`GET /api/dragons` e `GET /api/dragons/opcoes`), então não há lista de
-dragões escrita no código do front: cadastrou no banco, aparece na wiki.
-
-Para usar:
-
-1. Suba o back-end (passos acima) e deixe ele rodando na porta 8080.
-2. Abra `wiki-dragoes/index.html` no navegador (ou use a extensão Live
-   Server do VS Code na pasta `wiki-dragoes/`).
-3. Clique em COMEÇAR: a busca carrega os dragões do Supabase via API.
-
-Se a página disser que não conseguiu falar com a API, quase sempre é o
-back-end parado. A foto de cada dragão é procurada em
-`wiki-dragoes/imagens/` pelo nome guardado em `fotoPerfil` (ou usa a URL,
-se `fotoPerfil` for um endereço completo); enquanto a imagem não existir,
-a wiki mostra um desenho colorido no lugar.
