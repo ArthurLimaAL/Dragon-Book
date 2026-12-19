@@ -92,7 +92,7 @@ header p {
 /* Vale para os desenhos atuais e para <img> que você colocar depois */
 .dragao svg,
 .dragao img { position: absolute; inset: auto 0 0; width: 100%; height: 92%; }
-.dragao img { height: 100%; object-fit: contain; object-position: center bottom; }
+.dragao img { height: 100%; object-fit: contain; padding: 16px; box-sizing: border-box; }
 
 .dragao figcaption {
   position: absolute;
@@ -102,9 +102,9 @@ header p {
   font-weight: 500;
 }
 
-.dragao--fogo     { background: #3a1f2e; --pele: #e8552d; --sombra: #a32d1c; --barriga: #ffc36b; --chifre: #ffe3a6; animation-delay: 0s; }
-.dragao--agua     { background: #16324f; --pele: #2f8fe0; --sombra: #1b5596; --barriga: #a9e4ff; --chifre: #dff6ff; animation-delay: 4s; }
-.dragao--natureza { background: #1c3a2c; --pele: #4fae52; --sombra: #2b7036; --barriga: #d6ee8f; --chifre: #f3e3b0; animation-delay: 8s; }
+.dragao--nevasca          { background: #1d3557; animation-delay: 0s; }
+.dragao--vulcao           { background: #3a1f2e; animation-delay: 4s; }
+.dragao--rocha-flamejante { background: #33241a; animation-delay: 8s; }
 
 /* Desktop: duas colunas, como no esboço */
 @media (min-width: 900px) {
