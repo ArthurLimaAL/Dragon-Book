@@ -92,7 +92,7 @@ header p {
 /* Vale para os desenhos atuais e para <img> que você colocar depois */
 .dragao svg,
 .dragao img { position: absolute; inset: auto 0 0; width: 100%; height: 92%; }
-.dragao img { height: 100%; object-fit: cover; }
+.dragao img { height: 100%; object-fit: contain; object-position: center bottom; }
 
 .dragao figcaption {
   position: absolute;

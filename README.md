@@ -136,6 +136,8 @@ O `spring.jpa.hibernate.ddl-auto=update` cria e mantém as tabelas sozinho:
 
 HTML, CSS e JavaScript puros, sem build. Ele busca dragões e opções de filtro direto na API (`/api/dragons` e `/api/dragons/opcoes`), então não há lista fixa no código: cadastrou no banco, aparece na wiki.
 
+A animação da tela inicial também busca dragões na API (`galeria.js`): ela sorteia até 3 dragões do banco e alterna entre eles. Se a API não responder, ficam os desenhos de exemplo do HTML.
+
 1. Suba o back-end e deixe rodando na porta 8080.
 2. Abra `wiki-dragoes/index.html` no navegador (ou use a extensão Live Server do VS Code na pasta `wiki-dragoes/`).
 3. Clique em COMEÇAR.
